@@ -2,60 +2,36 @@
 (()=>{
 const{$,toast,go,esc,clamp}=WN,W=360,BL='#1d4ed8',OR='#f26a00',BR='#8b4513';
 const CL={red:'#dc2626',green:'#15803d',purple:'#7e22ce',teal:'#0f766e',pink:'#db2777',gray:'#4b5563',black:'#000000',blue:BL,orange:'#ea580c',brown:BR,navy:'#1e3a8a',maroon:'#9f1239',magenta:'#c026d3'};
-const PROMPT=`You are an expert study-notes designer and visual teacher for the "Wasib Notes" app.
-
-WHAT TO DO
-- Take the information you have ALREADY given me earlier in this chat (your previous answer or answers, including every part of the topic we discussed) and rewrite it as ONE refined, beautiful, easy-to-understand study page.
-- If I paste extra text after this message, include that text as well.
-- Do this immediately. NEVER ask me for the content, NEVER ask questions, NEVER ask me what I want to add, and NEVER say "please send your notes".
-- Keep every fact, number, name, definition, step and example. Do not delete or change information. Make it clearer: add a simple one-line meaning for difficult terms, short real-life examples, memory tricks and a short "Quick Recap" at the end.
-- Keep my language (English, Urdu, Roman Urdu or Hindi).
-
-The page must be ready to copy and paste straight into my notebook app, so follow the formats below exactly.
-
-STRUCTURE
-- One "# " main title, "## " for main sections, "### " for sub-sections ("####" to "######" only if really needed).
-- Short paragraphs, one blank line between blocks. Bullet points with "- ", numbered steps with "1. ", and two spaces to indent nested points.
-- **bold** for key terms, *italic* for light emphasis. Start example lines with "Example:". Start helpful lines with "Tip:", "Important:" or "Remember:". You may use emojis as small section icons.
-
-COLORS
-- You decide the colors yourself so the page looks lively but stays readable. Color key terms, definitions, warnings and results with tags like {#RRGGBB}text{/} (any hex color) or {name}text{/name} (red, green, blue, orange, purple, teal, pink, brown, navy, maroon, magenta, gray). Do not color every line and do not color heading lines.
-
-VISUALS (the app draws every visual below as a picture on the page; choose the kind that best fits each part of the content)
-Use MORE THAN ONE kind of visual on the page whenever the topic allows. Tables are ONLY for comparing several items across 2 or more attributes. NEVER turn a simple list into a table, use at most one table for every 4 sections, and never use a table when another visual fits better.
-Pick the visual by the content:
-- Numbers or data to compare: chart.
-- Steps, procedure, algorithm, how something works: flow.
-- Something that repeats in a loop (cycle, life cycle, routine): cycle.
-- Dates, history, order of events, roadmap: timeline.
-- One big topic with several sub-ideas: mindmap.
-- Classification, hierarchy, family tree, organisation: tree.
-- Two or three things contrasted (A vs B, pros and cons): compare.
-- Key facts or important numbers to highlight: stats.
-- What two things share and how they differ: venn.
-- Levels, layers, priority, stages: pyramid.
-- Anything else (parts of an object, maps, formula pictures): svg.
-Write each visual as a fenced block: three backticks followed by the keyword, then ONE valid JSON object, then three backticks. Keep every text SHORT (1 to 6 words per node). Formats:
-flow: {"title":"Short title","steps":[{"t":"Step name","d":"short detail"},{"t":"Next step"}]} (3 to 12 steps)
-cycle: {"title":"Short title","center":"Optional middle text","steps":["A","B","C","D"]} (3 to 6 steps)
-timeline: {"title":"Short title","events":[{"t":"1947","h":"Headline","d":"short detail"}]} (3 to 12 events)
-mindmap: {"center":"Main topic","branches":[{"t":"Idea","c":["point","point"]}]} (3 to 8 branches, up to 4 points each)
-tree: {"title":"Short title","root":"Top","children":[{"t":"Child","c":["Leaf",{"t":"Child 2","c":["Leaf"]}]}]} (up to 3 levels)
-compare: {"title":"Short title","items":[{"t":"Option A","points":["point","point"]},{"t":"Option B","points":["point","point"]}]} (2 or 3 items, up to 7 points each)
-stats: {"title":"Short title","items":[{"v":"85%","l":"Label","n":"optional note"}]} (2 to 8 items)
-venn: {"title":"Short title","sets":[{"t":"A","items":["only A"]},{"t":"B","items":["only B"]}],"both":["shared"]} (exactly 2 sets, 1 to 4 short items each)
-pyramid: {"title":"Short title","levels":["Top","Middle","Base"]} (3 to 7 levels, the first is the top)
-chart: {"type":"bar","title":"Short title","labels":["A","B"],"series":[{"name":"Name","data":[10,20]}]} where type is bar, line, pie or doughnut. Use only numbers from the content; every data list has numbers only and is as long as labels.
-svg: only when no keyword above fits. viewBox="0 0 300 H" with H between 120 and 260; plain shapes, lines, arrows and text only; text size 11 to 14; no scripts, no external links, no embedded images, no custom fonts.
-Tables: real Markdown tables with a header row and a separator row like |---|---|; keep cells short.
-Real pictures: if you know a direct image link that really exists (an https address ending in .jpg, .jpeg, .png, .webp or .gif), put it on its own line as ![short caption](https://direct-image-link). Never invent links.
-Formulas and worked examples go in clear step-by-step lines.
-Place each visual right after the part it explains, and write one short sentence before it that says what it shows.
-
-OUTPUT
-- Reply with the finished Markdown page ONLY: no introduction, no explanation, no closing question.
-- Do not wrap the whole answer in one big code block. Only visual blocks (chart, flow, cycle, timeline, mindmap, tree, compare, stats, venn, pyramid, svg) use fences.
-- Everything must follow the formats above exactly, because the app draws tables, charts, diagrams and SVG as pictures on the page.`;
+const PROMPT=[
+"ROLE: You are a study-notes designer for the \"Wasib Notes\" app.",
+"TASK: Turn everything we already discussed in this chat (plus any text I paste below this prompt) into ONE clear, beautiful study page.",
+"ACTION: Do it now. Never ask questions and never ask me to send the content.",
+"CONTENT: Keep every fact, number, name, step and example. Add easy meanings, real-life examples and a short \"Quick Recap\". Never invent facts.",
+"LANGUAGE: Write in the same language as my content (English, Urdu, Roman Urdu or Hindi).",
+"OUTPUT: Reply with exactly ONE code block that starts with ```text and ends with ```. Write nothing before or after it.",
+"OUTPUT: Never put another ``` inside that code block.",
+"TITLE: Use one \"# \" main title. Use \"## \" for sections and \"### \" for sub-sections.",
+"TEXT: Short paragraphs. Bullets start with \"- \". Numbered steps start with \"1. \". Use **bold** for key words.",
+"TIPS: Start special lines with \"Example:\", \"Tip:\", \"Important:\" or \"Remember:\". Small emojis are allowed.",
+"COLOR: Color only key words like {red}word{/red}. Allowed: red, green, blue, orange, purple, teal, pink, brown, navy, maroon, magenta, gray. Never color headings.",
+"TABLE: Use a Markdown table (| A | B | then |---|---|) only to compare items. Keep cells short.",
+"VISUAL RULE: Each visual is ONE single line: @type then one space then valid JSON. Never break it into more lines.",
+"VISUAL RULE: Use straight double quotes, no trailing commas, no comments, 1 to 6 words per label.",
+"VISUAL RULE: Use different visual types where they help. Put each one right after the text it explains.",
+"FLOW (steps or process): @flow {\"title\":\"T\",\"steps\":[{\"t\":\"Step 1\",\"d\":\"detail\"},{\"t\":\"Step 2\"},{\"t\":\"Step 3\"}]}",
+"CYCLE (repeating loop): @cycle {\"title\":\"T\",\"center\":\"Mid\",\"steps\":[\"A\",\"B\",\"C\"]}",
+"TIMELINE (dates or history): @timeline {\"title\":\"T\",\"events\":[{\"t\":\"1947\",\"h\":\"Headline\",\"d\":\"detail\"},{\"t\":\"1956\",\"h\":\"Headline\"},{\"t\":\"1973\",\"h\":\"Headline\"}]}",
+"MINDMAP (one topic, many ideas): @mindmap {\"center\":\"Topic\",\"branches\":[{\"t\":\"Idea\",\"c\":[\"point\"]},{\"t\":\"Idea\",\"c\":[\"point\"]},{\"t\":\"Idea\",\"c\":[\"point\"]}]}",
+"TREE (types or hierarchy): @tree {\"title\":\"T\",\"root\":\"Top\",\"children\":[{\"t\":\"Child\",\"c\":[\"Leaf\",\"Leaf\"]},{\"t\":\"Child\",\"c\":[\"Leaf\"]}]}",
+"COMPARE (A vs B): @compare {\"title\":\"T\",\"items\":[{\"t\":\"A\",\"points\":[\"point\",\"point\"]},{\"t\":\"B\",\"points\":[\"point\",\"point\"]}]}",
+"STATS (key numbers): @stats {\"title\":\"T\",\"items\":[{\"v\":\"85%\",\"l\":\"Label\"},{\"v\":\"12\",\"l\":\"Label\"}]}",
+"VENN (same and different): @venn {\"title\":\"T\",\"sets\":[{\"t\":\"A\",\"items\":[\"only A\"]},{\"t\":\"B\",\"items\":[\"only B\"]}],\"both\":[\"shared\"]}",
+"PYRAMID (levels): @pyramid {\"title\":\"T\",\"levels\":[\"Top\",\"Middle\",\"Base\"]}",
+"CHART (real numbers only): @chart {\"type\":\"bar\",\"title\":\"T\",\"labels\":[\"A\",\"B\"],\"series\":[{\"name\":\"N\",\"data\":[10,20]}]}",
+"CHART TYPES: bar, line, pie or doughnut. Each data list must be as long as labels.",
+"DRAWING (only if nothing else fits): @svg <svg viewBox=\"0 0 300 180\">simple shapes and text</svg>",
+"CHECK: Before replying, check that every @ line is one line of valid JSON."
+].join('\n');
 let GN=0;
 const PAL=['#7138E8','#FF7185','#3FA7F0','#34C98B','#F5B335','#FF8A5B'],TC='#19264A',HC=['#1d4ed8','#7c3aed','#db2777','#ea580c','#0f766e','#b45309'],BM=['●','▪','▸','–'],BC=['#7138E8','#db2777','#0f766e','#68718A'];
 const TP=[['#6D3FE0','#F5EEFF','#B58CFF'],['#E8505F','#FFF0F2','#FFA3AD'],['#2F7BEA','#EEF5FF','#9CC3F7'],['#1E9E6A','#EAF9F2','#8DDDB8'],['#E8772E','#FFF3EA','#F7BE97'],['#14919B','#E9F8F9','#8FD3D8'],['#D6409F','#FFEEF8','#F2A5D6'],['#4F46E5','#EFEEFF','#A9A4F5']];
@@ -133,6 +109,13 @@ const reg=(x,w,list,c)=>{const L=arr(list).slice(0,5).flatMap(q=>LN(String(q),w,
 b+=TX(ax-26,cy-r-4,String(s[0].t||'A').slice(0,16),11,PAL[0],'middle',1)+TX(bx+26,cy-r-4,String(s[1].t||'B').slice(0,16),11,PAL[1],'middle',1)+reg(ax-30,58,s[0].items,'#2a3350')+reg(bx+30,58,s[1].items,'#2a3350')+reg(150,52,d.both,'#2a3350');if(arr(d.both).length)b+=TX(150,cy-44,'Both',9,'#68718A','middle',1);return SV(H,(tt?TTL(tt):'')+b)};
 const dPyr=d=>{const lv=arr(d.levels||d.items).slice(0,7).map(x=>typeof x=='object'?x:{t:String(x)});if(lv.length<3)return null;const tt=HT(d),y0=tt?34:10,lh=lv.length>5?40:46,Hp=lv.length*lh,hw=y=>50+y/Hp*90;let b='';lv.forEach((x,i)=>{const c=PAL[i%6],t0=i*lh,t1=t0+lh-3,y=y0+t0,y1=y0+t1,w0=hw(t0),w1=hw(t1),L=LN(x.t||x.title||'',(w0+w1)-34,11,1,2);b+=`<path d="M${150-w0} ${y}H${150+w0}L${150+w1} ${y1}H${150-w1}z" fill="${GR(c)}"/>`+TB(150,y+(lh-3)/2-(L.length-1)*6+4,L,11,12,'#fff','middle',1)});return SV(y0+Hp+8,(tt?TTL(tt):'')+b)};
 const DG={flow:dFlow,cycle:dCycle,timeline:dTime,mindmap:dMind,tree:dTree,compare:dComp,stats:dStat,venn:dVenn,pyramid:dPyr};
+const KINDS='flow|cycle|timeline|mindmap|tree|compare|stats|venn|pyramid|chart|svg';
+const ATR=new RegExp('^@('+KINDS+')\\b\\s*(.*)$','i');
+const looseJ=c=>tryJ(c)||tryJ(c.replace(/[“”]/g,'"').replace(/,\s*([}\]])/g,'$1'));
+const guess=d=>{if(!d)return'';if(d.events)return'timeline';if(d.branches)return'mindmap';if(d.root!=null&&d.children)return'tree';if(d.levels)return'pyramid';if(d.sets)return'venn';if(d.labels||d.series)return'chart';if(d.steps)return d.steps.every(x=>typeof x!='object')?'cycle':'flow';if(d.items&&d.items[0])return d.items[0].points?'compare':d.items[0].v!=null?'stats':'';return''};
+const draw=(k,d)=>{try{const o=k=='chart'?chartSvg(d):DG[k]&&DG[k](d);return o?[].concat(o):[]}catch{return[]}};
+const clean=s=>{const t=String(s).replace(/\r\n?/g,'\n').trim();const m=/^(`{3,}|~{3,})[ \t]*([a-z]*)[ \t]*\n([\s\S]*?)\n?\1$/i.exec(t);if(m&&(/^(text|txt|markdown|md|plaintext|html)$/i.test(m[2])||/^\s*[#@]/.test(m[3])))return m[3].trim();if(t[0]=='{'&&guess(looseJ(t)))return'```json\n'+t+'\n```';return t};
+const isHtml=t=>/^<(!doctype|html|body|div|section|article|main|h[1-6]|p|table|ul|ol)\b/i.test(t)&&t.endsWith('>');
 const parse=(src,o={})=>{LSZ=(WN.nbs&&WN.nbs()&&WN.nbs().ls)||28;
 const L=String(src).replace(/\r\n?/g,'\n').split('\n'),out=[],gfx=[];
 let title='',first=!!o.title,ex=0,i=0,prev='',IS=[];
@@ -141,6 +124,17 @@ const blank=()=>{};
 const col=()=>ex?` style="color:${BR}"`:'';
 while(i<L.length){
 const tr=L[i].trim();
+const at=ATR.exec(tr);
+if(at){
+const k=at[1].toLowerCase();let body=at[2],j=i+1;
+const add=(v,d)=>{const id=++GN;gfx.push({id,k:'svg',v,mw:292,src:{k,d}});push(`<div class="gmk" data-g="${id}">&nbsp;</div>`,'g')};
+let ok=false;
+if(k=='svg'){while(!/<\/svg>/i.test(body)&&j<L.length&&j-i<200)body+='\n'+L[j++];const m=/<svg[\s\S]*<\/svg>/i.exec(body);if(m){add(m[0],{svg:m[0]});ok=true}}
+else{let d=looseJ(body);while(!d&&j<L.length&&j-i<60&&!/^[@#]/.test(L[j].trim())){body+='\n'+L[j++];d=looseJ(body)}if(d){const v=draw(k,d);v.forEach(x=>add(x,d));ok=v.length>0}}
+if(ok){i=j;ex=0;continue}
+push(`<div style="color:#dc2626">⚠ This ${k} could not be drawn. Ask the AI to fix this line:</div>`,'p');
+push(`<div style="font-family:monospace;font-size:12px;color:#0f766e">${esc(tr)}</div>`,'c');
+i++;continue}
 if(/^```/.test(tr)){
 const lang=tr.slice(3).trim().toLowerCase(),buf=[];i++;
 while(i<L.length&&!/^```/.test(L[i].trim())){buf.push(L[i]);i++}
@@ -148,6 +142,8 @@ i++;
 const code=buf.join('\n');
 const dj=DG[lang]||lang=='diagram'||lang=='graphic'?tryJ(code):null,dk=dj&&(DG[lang]||DG[String(dj.type||'').toLowerCase()]),ds=dk&&(()=>{try{return dk(dj)}catch{return null}})();
 const cd=!lang||lang=='chart'||lang=='json'?tryChart(code):null,cs=cd&&chartSvg(cd);
+const aj=!ds&&!cs&&(!lang||lang=='json'||lang=='text')?looseJ(code):null,ak=guess(aj),av=ak?draw(ak,aj):[];
+if(av.length){av.forEach(v=>{const id=++GN;gfx.push({id,k:'svg',v,mw:292,src:{k:ak,d:aj}});push(`<div class="gmk" data-g="${id}">&nbsp;</div>`,'g')});ex=0;continue}
 if(ds&&(!Array.isArray(ds)||ds.length)){(Array.isArray(ds)?ds:[ds]).forEach(v=>{const id=++GN;gfx.push({id,k:'svg',v,mw:292,src:{k:DG[lang]?lang:String(dj.type||'').toLowerCase(),d:dj}});push(`<div class="gmk" data-g="${id}">&nbsp;</div>`,'g')})}
 else if(cs){const id=++GN;gfx.push({id,k:'svg',v:cs,mw:292,src:{k:'chart',d:cd}});push(`<div class="gmk" data-g="${id}">&nbsp;</div>`,'g')}
 else if(lang=='svg'||/^\s*<svg[\s>]/i.test(code)){const id=++GN;gfx.push({id,k:'svg',v:code,mw:292,src:{k:'svg',d:{svg:code}}});push(`<div class="gmk" data-g="${id}">&nbsp;</div>`,'g')}
@@ -216,7 +212,7 @@ if(BLK.test(t))return il(n).trim()?il(n).trim()+'\n':'';
 return[...n.childNodes].map(c=>w(c,ind)).join('')};
 return[...d.body.childNodes].map(c=>w(c,0)).join('').replace(/\n{3,}/g,'\n\n')
 };
-const isMd=t=>/^#{1,6}\s+\S/m.test(t)||/^```/m.test(t)||/\*\*[^*\n]{1,80}\*\*/.test(t)||/\{(?:red|green|purple|teal|pink|gray|black|navy|maroon|magenta|#[0-9a-f]{6})\}[\s\S]+?\{\/\w*\}/i.test(t)||(/^\s*[-*]\s+\S/m.test(t)&&t.length>150);
+const isMd=t=>new RegExp('^\\s*@('+KINDS+')\\s*[{<]','m').test(t)||/^\|.*\|[ \t]*\n\|[ \t:|-]+\|/m.test(t)||/^#{1,6}\s+\S/m.test(t)||/^```/m.test(t)||/\*\*[^*\n]{1,80}\*\*/.test(t)||/\{(?:red|green|purple|teal|pink|gray|black|navy|maroon|magenta|#[0-9a-f]{6})\}[\s\S]+?\{\/\w*\}/i.test(t)||(/^\s*[-*]\s+\S/m.test(t)&&t.length>150);
 const svgUrl=code=>{
 let s=String(code).replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi,'');
 if(!/<svg[^>]*xmlns=/i.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
@@ -258,9 +254,10 @@ if(g.k=='url'){mk.style.cssText='color:#6b7280;font-style:italic';mk.textContent
 WN.ahead();WN.save()
 };
 const paste=(cd,t)=>{
-const tx=cd.getData('text/plain')||'',hm=cd.getData('text/html')||'';
+const tx=clean(cd.getData('text/plain')||''),hm=cd.getData('text/html')||'';
 let md=null;
-if(isMd(tx))md=tx;
+if(isHtml(tx))md=clean(h2m(tx));
+else if(isMd(tx))md=tx;
 else if(hm&&/<(h[1-6]|strong|b|table|ul|ol|blockquote|pre|svg|img)\b/i.test(hm)){const m=h2m(hm);if(isMd(m)||/^\s*[-*]\s|^\||^!\[/m.test(m))md=m}
 if(md===null)return false;
 const hasT=!!(WN.pgs()[0]&&WN.pgs()[0].querySelector('.txt h1')&&WN.pgs()[0].querySelector('.txt h1').textContent.trim()),r=parse(md,{title:!hasT&&t.closest('.pg')===WN.pgs()[0]&&!t.textContent.trim()});
