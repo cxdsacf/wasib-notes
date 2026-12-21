@@ -3,34 +3,22 @@
 const{$,toast,go,esc,clamp}=WN,W=360,BL='#1d4ed8',OR='#f26a00',BR='#8b4513';
 const CL={red:'#dc2626',green:'#15803d',purple:'#7e22ce',teal:'#0f766e',pink:'#db2777',gray:'#4b5563',black:'#000000',blue:BL,orange:'#ea580c',brown:BR,navy:'#1e3a8a',maroon:'#9f1239',magenta:'#c026d3'};
 const PROMPT=[
-"ROLE: You are a study-notes designer for the \"Wasib Notes\" app.",
-"TASK: Turn everything we already discussed in this chat (plus any text I paste below this prompt) into ONE clear, beautiful study page.",
+"ROLE: You are a world-class visual designer making study notes for the \"Wasib Notes\" app.",
+"TASK: Turn everything we already discussed in this chat (plus any text I paste below) into ONE attractive, unique, colorful HTML study page.",
 "ACTION: Do it now. Never ask questions and never ask me to send the content.",
-"CONTENT: Keep every fact, number, name, step and example. Add easy meanings, real-life examples and a short \"Quick Recap\". Never invent facts.",
+"CONTENT: Keep every fact, number, name, step and example. Add easy meanings, real-life examples, memory tricks and a Quick Recap. Never invent facts.",
 "LANGUAGE: Write in the same language as my content (English, Urdu, Roman Urdu or Hindi).",
-"OUTPUT: Reply with exactly ONE code block that starts with ```text and ends with ```. Write nothing before or after it.",
-"OUTPUT: Never put another ``` inside that code block.",
-"TITLE: Use one \"# \" main title. Use \"## \" for sections and \"### \" for sub-sections.",
-"TEXT: Short paragraphs. Bullets start with \"- \". Numbered steps start with \"1. \". Use **bold** for key words.",
-"TIPS: Start special lines with \"Example:\", \"Tip:\", \"Important:\" or \"Remember:\". Small emojis are allowed.",
-"COLOR: Color only key words like {red}word{/red}. Allowed: red, green, blue, orange, purple, teal, pink, brown, navy, maroon, magenta, gray. Never color headings.",
-"TABLE: Use a Markdown table (| A | B | then |---|---|) only to compare items. Keep cells short.",
-"VISUAL RULE: Each visual is ONE single line: @type then one space then valid JSON. Never break it into more lines.",
-"VISUAL RULE: Use straight double quotes, no trailing commas, no comments, 1 to 6 words per label.",
-"VISUAL RULE: Use different visual types where they help. Put each one right after the text it explains.",
-"FLOW (steps or process): @flow {\"title\":\"T\",\"steps\":[{\"t\":\"Step 1\",\"d\":\"detail\"},{\"t\":\"Step 2\"},{\"t\":\"Step 3\"}]}",
-"CYCLE (repeating loop): @cycle {\"title\":\"T\",\"center\":\"Mid\",\"steps\":[\"A\",\"B\",\"C\"]}",
-"TIMELINE (dates or history): @timeline {\"title\":\"T\",\"events\":[{\"t\":\"1947\",\"h\":\"Headline\",\"d\":\"detail\"},{\"t\":\"1956\",\"h\":\"Headline\"},{\"t\":\"1973\",\"h\":\"Headline\"}]}",
-"MINDMAP (one topic, many ideas): @mindmap {\"center\":\"Topic\",\"branches\":[{\"t\":\"Idea\",\"c\":[\"point\"]},{\"t\":\"Idea\",\"c\":[\"point\"]},{\"t\":\"Idea\",\"c\":[\"point\"]}]}",
-"TREE (types or hierarchy): @tree {\"title\":\"T\",\"root\":\"Top\",\"children\":[{\"t\":\"Child\",\"c\":[\"Leaf\",\"Leaf\"]},{\"t\":\"Child\",\"c\":[\"Leaf\"]}]}",
-"COMPARE (A vs B): @compare {\"title\":\"T\",\"items\":[{\"t\":\"A\",\"points\":[\"point\",\"point\"]},{\"t\":\"B\",\"points\":[\"point\",\"point\"]}]}",
-"STATS (key numbers): @stats {\"title\":\"T\",\"items\":[{\"v\":\"85%\",\"l\":\"Label\"},{\"v\":\"12\",\"l\":\"Label\"}]}",
-"VENN (same and different): @venn {\"title\":\"T\",\"sets\":[{\"t\":\"A\",\"items\":[\"only A\"]},{\"t\":\"B\",\"items\":[\"only B\"]}],\"both\":[\"shared\"]}",
-"PYRAMID (levels): @pyramid {\"title\":\"T\",\"levels\":[\"Top\",\"Middle\",\"Base\"]}",
-"CHART (real numbers only): @chart {\"type\":\"bar\",\"title\":\"T\",\"labels\":[\"A\",\"B\"],\"series\":[{\"name\":\"N\",\"data\":[10,20]}]}",
-"CHART TYPES: bar, line, pie or doughnut. Each data list must be as long as labels.",
-"DRAWING (only if nothing else fits): @svg <svg viewBox=\"0 0 300 180\">simple shapes and text</svg>",
-"CHECK: Before replying, check that every @ line is one line of valid JSON."
+"OUTPUT: Reply with exactly ONE code block that starts with ```html and ends with ```. Write nothing before or after it.",
+"STRUCTURE: First one <style> block, then 4 to 12 <section class=\"card\"> blocks. Nothing else. No <html>, <head> or <body> needed.",
+"CARD: Each section is one topic and one picture on my page. Keep every card short, under 450px tall. Split long topics into more cards.",
+"WIDTH: Design for a 292px wide card. Use %, flex or grid with 1 to 3 columns. No fixed widths above 280px. No vh or vw units.",
+"FONT: Body text 13px, headings 16px to 22px. Use only font-family: sans-serif, serif or monospace.",
+"STYLE: Make a bold, unique theme that suits the topic: gradients, colored headers, rounded corners, badges, icons with emojis, callout boxes, big numbers. Keep text easy to read.",
+"VARIETY: Mix different designs: hero title card, key facts grid, step flow, timeline, comparison, table, mind map, progress bars, chart, quote, memory trick and recap.",
+"GRAPHICS: Draw charts, diagrams and icons with inline <svg> (with viewBox) or pure CSS. Every chart number must come from the content.",
+"CODE RULES: No JavaScript, no animations, no external links, no web fonts, no <img>, no position:fixed.",
+"COLORS: Write colors only as 6-digit hex like #7c3aed, so I can change them later.",
+"CHECK: Before replying, check that every tag is closed and nothing overflows the card."
 ].join('\n');
 let GN=0;
 const PAL=['#7138E8','#FF7185','#3FA7F0','#34C98B','#F5B335','#FF8A5B'],TC='#19264A',HC=['#1d4ed8','#7c3aed','#db2777','#ea580c','#0f766e','#b45309'],BM=['●','▪','▸','–'],BC=['#7138E8','#db2777','#0f766e','#68718A'];
@@ -116,6 +104,52 @@ const guess=d=>{if(!d)return'';if(d.events)return'timeline';if(d.branches)return
 const draw=(k,d)=>{try{const o=k=='chart'?chartSvg(d):DG[k]&&DG[k](d);return o?[].concat(o):[]}catch{return[]}};
 const clean=s=>{const t=String(s).replace(/\r\n?/g,'\n').trim();const m=/^(`{3,}|~{3,})[ \t]*([a-z]*)[ \t]*\n([\s\S]*?)\n?\1$/i.exec(t);if(m&&(/^(text|txt|markdown|md|plaintext|html)$/i.test(m[2])||/^\s*[#@]/.test(m[3])))return m[3].trim();if(t[0]=='{'&&guess(looseJ(t)))return'```json\n'+t+'\n```';return t};
 const isHtml=t=>/^<(!doctype|html|body|div|section|article|main|h[1-6]|p|table|ul|ol)\b/i.test(t)&&t.endsWith('>');
+const CW=292;
+const BASE='.wn-root{width:292px;overflow:hidden;font:400 13px/1.5 sans-serif;color:#19264a;text-align:start;display:flow-root}.wn-root *{box-sizing:border-box;max-width:100%;overflow-wrap:break-word;animation:none!important;transition:none!important}.wn-root svg{height:auto}.wn-root table{border-collapse:collapse;width:100%}.wn-root section{margin:0!important}';
+const fam=v=>/mono|courier|consol/i.test(v)?'monospace':/(^|[^-])serif|georgia|times/i.test(v.replace(/sans-serif/gi,''))?'serif':'sans-serif';
+const safeCss=c=>String(c).replace(/@import[^;]*;?/gi,'').replace(/@font-face\s*\{[^}]*\}/gi,'').replace(/url\(\s*(?!['"]?(#|data:image\/))[^)]*\)/gi,'none').replace(/font-family\s*:\s*([^;}]+)/gi,(m,v)=>'font-family:'+fam(v)).replace(/position\s*:\s*(fixed|sticky)/gi,'position:absolute');
+const scopeCss=c=>safeCss(c).replace(/(^|[\s,{}])(?::root|html|body)(?=[\s,{.:>])/gi,'$1.wn-root');
+const BAD='script,iframe,object,embed,link,meta,base,form,input,textarea,select,video,audio,source,canvas,foreignObject,noscript,template';
+const scrub=root=>{root.querySelectorAll(BAD).forEach(e=>e.remove());[root,...root.querySelectorAll('*')].forEach(e=>{[...e.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim();if(n.startsWith('on')||!/^[a-z_][\w.:-]*$/i.test(n)||(/^(href|src|xlink:href|srcset|action|poster)$/.test(n)&&!/^(#|data:image\/)/i.test(v)))e.removeAttribute(a.name);else if(n=='style')e.setAttribute('style',safeCss(v))})})};
+const htmlSrc=t=>{const m=/```html[^\n]*\n([\s\S]*?)\n```/i.exec(t);const c=(m?m[1]:t).trim();return c[0]=='<'&&/<style[\s>]|<section[\s>]|\sstyle\s*=|\sclass\s*=/i.test(c)&&!/^<svg[\s>]/i.test(c)?c:''};
+const cardList=code=>{
+const d=new DOMParser().parseFromString(code,'text/html');
+const css=[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+d.querySelectorAll('style,title').forEach(x=>x.remove());
+scrub(d.body);
+let box=d.body,wrap=[];
+while(box.children.length==1&&!box.firstElementChild.matches('section,table,svg')&&box.firstElementChild.querySelector(':scope>section')){box=box.firstElementChild;wrap.push(box)}
+let els=[...box.children];
+if(!els.some(e=>e.tagName=='SECTION')&&els.length==1&&els[0].children.length>2&&els[0].textContent.length>700){box=els[0];wrap.push(box);els=[...box.children]}
+if(!els.some(e=>e.tagName=='SECTION'))els=els.length?[box]:[];
+return els.filter(e=>e.textContent.trim()||e.querySelector('svg')).map(e=>{
+let h=e===d.body?e.innerHTML:e.outerHTML;
+for(let i=wrap.length-1;i>=0;i--){const w=wrap[i];if(w===e)continue;const c=w.cloneNode(false);c.innerHTML=h;h=c.outerHTML}
+return{css,body:h}})
+};
+const measure=x=>{const host=document.createElement('div');host.style.cssText='all:initial;position:fixed;left:-9999px;top:0;width:292px;visibility:hidden';document.body.append(host);const sr=host.attachShadow({mode:'open'});sr.innerHTML=`<style>${BASE}\n${scopeCss(x.css)}</style><div class="wn-root">${x.body}</div>`;const h=Math.ceil(sr.querySelector('.wn-root').getBoundingClientRect().height);host.remove();return Math.min(2400,Math.max(30,h))};
+const htmlImg=async x=>{
+const ls=(WN.nbs&&WN.nbs()&&WN.nbs().ls)||28,h=Math.ceil((measure(x)+4)/ls)*ls-4,d=new DOMParser().parseFromString(`<div class="wn-root"></div>`,'text/html'),r=d.body.firstChild;
+r.innerHTML=x.body;const st=d.createElement('style');st.textContent=BASE+'\n'+scopeCss(x.css);r.prepend(st);
+const xml=new XMLSerializer().serializeToString(r);
+const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${h}"><foreignObject x="0" y="0" width="${CW}" height="${h}">${xml}</foreignObject></svg>`;
+const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);await im.decode();
+const k=Math.min(2.5,3000/h),c=document.createElement('canvas');c.width=Math.round(CW*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+return{u:c.toDataURL('image/png'),w:c.width,h:c.height}
+};
+const cards=(code,o={})=>{const out=[],gfx=[],list=cardList(code);
+if(o.title&&list.length){const h=new DOMParser().parseFromString(list[0].body,'text/html').querySelector('h1,h2,h3');out.push(`<h1>${esc((h&&h.textContent.trim())||'My Notes')}</h1>`)}
+list.forEach(x=>{const id=++GN;gfx.push({id,k:'html',v:x,mw:292,src:{k:'html',d:x}});out.push(`<div class="gmk" data-g="${id}">&nbsp;</div>`)});return{html:out.join(''),gfx,title:''}};
+const HEX=/#[0-9a-f]{6}\b/gi;
+const textNodes=el=>{const w=el.ownerDocument.createTreeWalker(el,4),a=[];let n;while((n=w.nextNode()))if(n.data.trim()&&n.parentNode.tagName!='STYLE')a.push(n);return a};
+const htmlForm=d=>{const b=new DOMParser().parseFromString(d.body,'text/html').body;d.txt=textNodes(b).map(n=>n.data.trim());d.col=[...new Set(((d.css+d.body).match(HEX)||[]).map(c=>c.toLowerCase()))].slice(0,12);d.was=d.col.slice();d.code=(d.css.trim()?'<style>\n'+d.css.trim()+'\n</style>\n':'')+d.body;d.code0=d.code};
+const htmlApply=d=>{
+if(d.code!==d.code0){const l=cardList(d.code);if(!l.length)throw new Error('empty');return{css:l.map(x=>x.css)[0],body:l.map(x=>x.body).join('')}}
+const b=new DOMParser().parseFromString(d.body,'text/html').body;
+textNodes(b).forEach((n,i)=>{if(d.txt[i]!=null&&d.txt[i]!==n.data.trim()){const v=d.txt[i];n.data=n.data.replace(n.data.trim(),()=>v)}});
+const map=new Map(d.was.map((c,i)=>[c,d.col[i]])),sw=t=>t.replace(HEX,c=>map.get(c.toLowerCase())||c);
+return{css:sw(d.css),body:sw(b.innerHTML)}
+};
 const parse=(src,o={})=>{LSZ=(WN.nbs&&WN.nbs()&&WN.nbs().ls)||28;
 const L=String(src).replace(/\r\n?/g,'\n').split('\n'),out=[],gfx=[];
 let title='',first=!!o.title,ex=0,i=0,prev='',IS=[];
@@ -239,28 +273,31 @@ if(!mk)continue;
 if(g.k=='url')mk.textContent='⏳ Loading image…';
 try{
 const src=g.k=='url'?await pre[n]:g.v;if(!src)throw 0;
-const r=await toImg(g.k=='svg'?svgUrl(g.v):src,/^data:image\/jpe?g/.test(src)),pg=mk.closest('.pg'),L=pg.querySelector('.lay');
+const r=g.k=='html'?await htmlImg(g.v):await toImg(g.k=='svg'?svgUrl(g.v):src,/^data:image\/jpe?g/.test(src)),pg=mk.closest('.pg'),L=pg.querySelector('.lay');
 let w=Math.min(g.mw||232,r.w),h=Math.round(w*r.h/r.w);
-if(h>(g.k=='svg'?1600:360)){h=g.k=='svg'?1600:360;w=Math.round(h*r.w/r.h)}
+const mh=g.k=='html'?2400:g.k=='svg'?1600:360;
+if(h>mh){h=mh;w=Math.round(h*r.w/r.h)}
 const ls=parseFloat(getComputedStyle(mk.parentElement).getPropertyValue('--ls'))||28;
 mk.removeAttribute('data-g');mk.dataset.a=g.id;mk.contentEditable='false';mk.textContent='\u00a0';mk.style.cssText=`display:block;height:${Math.ceil((h+4)/ls)*ls}px;overflow:hidden;font-size:0;line-height:0`;
 L.insertAdjacentHTML('beforeend',`<img class="it im" data-a="${g.id}"${g.u?` data-u="${esc(g.u)}"`:''}${g.src?` data-src="${esc(JSON.stringify(g.src))}"`:''} alt="" src="${r.u}" style="left:${Math.round((W-w)/2)}px;top:0;width:${w}px;height:${h}px">`);
 WN.reflow()
 }catch{
 mk.removeAttribute('data-g');
+if(g.k=='html'){mk.style.cssText='color:#dc2626';mk.textContent='⚠ This card could not be drawn. Ask the AI for simpler HTML.'}
 if(g.k=='url'){mk.style.cssText='color:#6b7280;font-style:italic';mk.textContent='🖼 '+(g.alt||'Image')+' (could not load)'}
 }
 }
 WN.ahead();WN.save()
 };
 const paste=(cd,t)=>{
-const tx=clean(cd.getData('text/plain')||''),hm=cd.getData('text/html')||'';
+const raw=cd.getData('text/plain')||'',code=htmlSrc(raw.replace(/\r\n?/g,'\n').trim()),tx=clean(raw),hm=cd.getData('text/html')||'';
 let md=null;
-if(isHtml(tx))md=clean(h2m(tx));
+if(code)md=code;
+else if(isHtml(tx))md=clean(h2m(tx));
 else if(isMd(tx))md=tx;
 else if(hm&&/<(h[1-6]|strong|b|table|ul|ol|blockquote|pre|svg|img)\b/i.test(hm)){const m=h2m(hm);if(isMd(m)||/^\s*[-*]\s|^\||^!\[/m.test(m))md=m}
 if(md===null)return false;
-const hasT=!!(WN.pgs()[0]&&WN.pgs()[0].querySelector('.txt h1')&&WN.pgs()[0].querySelector('.txt h1').textContent.trim()),r=parse(md,{title:!hasT&&t.closest('.pg')===WN.pgs()[0]&&!t.textContent.trim()});
+const hasT=!!(WN.pgs()[0]&&WN.pgs()[0].querySelector('.txt h1')&&WN.pgs()[0].querySelector('.txt h1').textContent.trim()),tf=!hasT&&t.closest('.pg')===WN.pgs()[0]&&!t.textContent.trim(),r=code?cards(code,{title:tf}):parse(md,{title:tf});
 t.focus();
 const g=getSelection(),tp=document.createElement('template');
 let b=null;
@@ -304,11 +341,12 @@ if(typeof v=='string'||typeof v=='number')return`<label class="gf"><span>${lb(k)
 if(Array.isArray(v))return`<div class="ga"><div class="gah"><b>${lb(k)}</b><button data-ga="add" data-gp="${q}">+ Add</button></div>${v.map((x,i)=>{const qi=q+'.'+i;return x&&typeof x=='object'?`<div class="gc">${xb('del',qi)}${Object.keys(x).map(kk=>fl(x,qi,kk)).join('')}</div>`:`<div class="gi">${inp(qi,x)}${xb('del',qi)}</div>`}).join('')}</div>`;
 if(v&&typeof v=='object')return`<div class="gc"><b class="gh">${lb(k)}</b>${Object.keys(v).map(kk=>fl(v,q,kk)).join('')}</div>`;return''};
 const tgrid=()=>{const R0=EW.d.rows;return`<div class="tg2"><table>${R0.map((r,i)=>`<tr>${r.map((c,j)=>`<td class="${i?'':'th'}"><input data-gp="d.rows.${i}.${j}" value="${esc(c)}" autocomplete="off"></td>`).join('')}<td class="tx">${i&&R0.length>2?`<button class="gx" data-ga="delrow" data-i="${i}" aria-label="Remove row">×</button>`:''}</td></tr>`).join('')}<tr>${R0[0].map((_,j)=>`<td class="tx">${R0[0].length>1?`<button class="gx" data-ga="delcol" data-i="${j}" aria-label="Remove column">×</button>`:''}</td>`).join('')}<td></td></tr></table></div><div class="gbar"><button data-ga="addrow">+ Row</button><button data-ga="addcol">+ Column</button></div>`};
-const NAMES={table:'Table',chart:'Chart',flow:'Flow',cycle:'Cycle',timeline:'Timeline',mindmap:'Mind map',tree:'Tree',compare:'Compare',stats:'Stats',venn:'Venn',pyramid:'Pyramid',svg:'Drawing'};
-const form=()=>{const k=EW.k;let b;if(k=='table')b=tgrid();else if(k=='svg')b=`<div class="ga">${EW.d.txt.map((t,i)=>`<div class="gi">${inp('d.txt.'+i,t)}</div>`).join('')||'<p class="hint">This drawing has no text to edit.</p>'}</div>`;else b=Object.keys(EW.d).map(kk=>fl(EW.d,'d',kk)).join('');return`<div class="ui ged"><div class="uh"><h2>Edit ${NAMES[k]||'graphic'}</h2><p>Change the text, then tap Apply</p></div><div class="gbody">${b}</div><div class="geb"><button data-act="gec">Cancel</button><button class="pri" data-act="gea">Apply</button></div></div>`};
-const edit=el=>{let sc;try{sc=JSON.parse(el.dataset.src)}catch{return WN.toast('This graphic cannot be edited')}if(!sc||!sc.k)return;LSZ=(WN.nbs&&WN.nbs()&&WN.nbs().ls)||28;EW={k:sc.k,d:JSON.parse(JSON.stringify(sc.d))};if(EW.k=='svg'){const doc=new DOMParser().parseFromString(EW.d.svg,'image/svg+xml');EW.d.txt=[...doc.querySelectorAll('text')].map(t=>t.textContent)}EE=el;WN.modal(form(),'ged')};
+const NAMES={html:'Design card',table:'Table',chart:'Chart',flow:'Flow',cycle:'Cycle',timeline:'Timeline',mindmap:'Mind map',tree:'Tree',compare:'Compare',stats:'Stats',venn:'Venn',pyramid:'Pyramid',svg:'Drawing'};
+const htmlFields=d=>`${d.col.length?`<div class="ga"><div class="gah"><b>Colours</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${d.col.map((c,i)=>`<input type="color" data-gp="d.col.${i}" value="${esc(c)}" aria-label="Colour ${i+1}" style="width:36px;height:36px;border:0;padding:0;background:none">`).join('')}</div></div>`:''}<div class="ga"><div class="gah"><b>Text</b></div>${d.txt.map((t,i)=>`<div class="gi">${inp('d.txt.'+i,t)}</div>`).join('')}</div><details class="ga"><summary>HTML code (advanced)</summary><textarea class="gin" data-gp="d.code" spellcheck="false" style="height:200px;padding:10px;margin-top:8px;font:12px monospace">${esc(d.code)}</textarea></details>`;
+const form=()=>{const k=EW.k;let b;if(k=='html')b=htmlFields(EW.d);else if(k=='table')b=tgrid();else if(k=='svg')b=`<div class="ga">${EW.d.txt.map((t,i)=>`<div class="gi">${inp('d.txt.'+i,t)}</div>`).join('')||'<p class="hint">This drawing has no text to edit.</p>'}</div>`;else b=Object.keys(EW.d).map(kk=>fl(EW.d,'d',kk)).join('');return`<div class="ui ged"><div class="uh"><h2>Edit ${NAMES[k]||'graphic'}</h2><p>Change the text, then tap Apply</p></div><div class="gbody">${b}</div><div class="geb"><button data-act="gec">Cancel</button><button class="pri" data-act="gea">Apply</button></div></div>`};
+const edit=el=>{let sc;try{sc=JSON.parse(el.dataset.src)}catch{return WN.toast('This graphic cannot be edited')}if(!sc||!sc.k)return;LSZ=(WN.nbs&&WN.nbs()&&WN.nbs().ls)||28;EW={k:sc.k,d:JSON.parse(JSON.stringify(sc.d))};if(EW.k=='html')htmlForm(EW.d);if(EW.k=='svg'){const doc=new DOMParser().parseFromString(EW.d.svg,'image/svg+xml');EW.d.txt=[...doc.querySelectorAll('text')].map(t=>t.textContent)}EE=el;WN.modal(form(),'ged')};
 const svgApply=()=>{const doc=new DOMParser().parseFromString(EW.d.svg,'image/svg+xml'),T=[...doc.querySelectorAll('text')];T.forEach((t,i)=>{if(EW.d.txt[i]!=null){while(t.firstChild)t.removeChild(t.firstChild);t.appendChild(doc.createTextNode(EW.d.txt[i]))}});EW.d.svg=new XMLSerializer().serializeToString(doc.documentElement)};
-const apply=async()=>{const el=EE;if(!el||!el.isConnected||!EW)return WN.shut();try{if(EW.k=='svg')svgApply();const sv=RENDER(EW);if(!sv)return WN.toast('Please fill in the content');const r=await toImg(svgUrl(sv));el.src=r.u;const dd=JSON.parse(JSON.stringify(EW.d));delete dd.txt;el.dataset.src=JSON.stringify({k:EW.k,d:dd});const w=el.offsetWidth||292;el.style.width=w+'px';el.style.height=Math.round(w*r.h/r.w)+'px';WN.shut();WN.reflow();WN.ahead();WN.save()}catch{WN.toast('Could not update the graphic')}};
+const apply=async()=>{const el=EE;if(!el||!el.isConnected||!EW)return WN.shut();try{if(EW.k=='svg')svgApply();let r,dd;if(EW.k=='html'){dd=htmlApply(EW.d);r=await htmlImg(dd)}else{const sv=RENDER(EW);if(!sv)return WN.toast('Please fill in the content');r=await toImg(svgUrl(sv));dd=JSON.parse(JSON.stringify(EW.d));delete dd.txt}el.src=r.u;el.dataset.src=JSON.stringify({k:EW.k,d:dd});const w=el.offsetWidth||292;el.style.width=w+'px';el.style.height=Math.round(w*r.h/r.w)+'px';WN.shut();WN.reflow();WN.ahead();WN.save()}catch{WN.toast('Could not update the graphic')}};
 const mbEl=document.getElementById('mb');
 mbEl.addEventListener('input',e=>{const t=e.target,p=t.dataset&&t.dataset.gp;if(!p||!EW||!t.closest('.ged'))return;const cur=getP(EW,p);setP(EW,p,typeof cur=='number'?(+String(t.value).replace(',','.')||0):t.value)});
 mbEl.addEventListener('change',e=>{const t=e.target,p=t.dataset&&t.dataset.gp;if(p&&EW&&t.closest('.ged')&&t.tagName=='SELECT')setP(EW,p,t.value)});
