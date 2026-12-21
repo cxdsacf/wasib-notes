@@ -488,7 +488,7 @@ body[data-s=onb] #toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 /* v6.4 headings */
 .txt h1{color:var(--c1,#1d4ed8)}.txt h2{color:var(--c2,#7c3aed)}.txt h3{color:var(--c3,#db2777)}.txt h4{color:var(--c4,#ea580c)}.txt h5{color:var(--c5,#0f766e)}.txt h6{color:var(--c6,#b45309)}
 /* v6.4 developer (single screen) */
-#dev{padding-bottom:calc(98px + env(safe-area-inset-bottom));overflow:hidden}
+#dev{padding-bottom:calc(98px + env(safe-area-inset-bottom));overflow-y:auto}
 #dev .hdr.hd2{padding:8px 0 2px}
 #dev .cv{font-size:1.8rem;margin-bottom:4px}
 .did{position:relative;overflow:hidden;gap:12px;margin-top:6px;padding:12px 14px;border-radius:22px;border:1px solid #fff;background:linear-gradient(135deg,#F1E4FF 0,#FFE3EE 60%,#FFF0E2 100%);box-shadow:0 12px 26px #7138E81f}
@@ -745,3 +745,33 @@ button:focus-visible,.inp:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(113,
 .gbar{display:flex;gap:8px;margin-top:10px}
 .geb{display:flex;gap:10px;margin-top:12px}.geb button{flex:1;margin:0;padding:12px;border-radius:12px;background:#fff;color:var(--tx);font-weight:700;box-shadow:var(--msh)}
 .geb .pri{background:linear-gradient(135deg,#8B5CF6,#7138E8);color:#fff}
+
+/* compact size: tools, sticky notes, stickers, highlights and H popup */
+.sheet{max-width:440px;max-height:74vh;padding:18px 12px calc(10px + env(safe-area-inset-bottom))}
+.sheet .cl{min-height:34px;margin:8px 0 0;width:100%;padding:6px;font-size:.82rem}
+.uh{margin-bottom:4px}.uh h2{font-size:1.1rem}.uh p{font-size:.72rem}
+.us{margin:9px 4px 5px;font-size:.62rem}
+.tgrid,.tgrid.g4{gap:6px}
+.sheet .tl{margin:0;min-height:0;gap:4px;padding:7px 2px 6px;border-radius:12px}
+.tl b,.g4 .tl b{font-size:.64rem}
+.tli,.g4 .tli{width:32px;height:32px;border-radius:10px}
+.tli svg,.g4 .tli svg{width:17px;height:17px}
+.tcol{padding:8px 10px;margin-bottom:6px}.tcol small{margin-top:5px;font-size:.66rem}
+.sheet .dots{gap:8px}.sheet .dots button{width:24px;height:24px;min-height:0;margin:0}
+.sheet .dots button.au{width:auto}
+.tcol #cc{width:24px;height:24px}
+.sheet .seg2 button{min-height:28px;padding:4px;font-size:.76rem}
+.npv{padding:6px 0;margin:4px 0}.npv .nt{zoom:.65}
+.nsty{gap:6px}.sheet .nsty button{margin:0;min-height:0;gap:3px;padding:6px 2px 4px;border-radius:10px}
+.nsty .nt{width:28px;height:28px;font-size:5px}.nsty small{font-size:.6rem}
+.ncol{gap:8px}.sheet .ncol button{width:26px;height:26px;margin:0}
+.sheet .dlk.big{margin:10px 0 0;min-height:36px;padding:9px;font-size:.84rem}
+.ecat{gap:5px;padding:4px 0 6px}.sheet .ecat button{margin:0;padding:4px 10px;font-size:.68rem}
+.egrid{grid-template-columns:repeat(8,1fr);gap:4px;max-height:210px}
+.sheet .egrid button{margin:0;padding:4px 0;border-radius:8px;font-size:1.15rem}
+.ged .gbody{max-height:46vh}
+#hpop{max-width:420px;margin:0 auto;padding:6px}
+.hpl{margin:1px 4px 4px;font-size:.6rem}
+.hps{gap:4px;padding:1px 1px 3px}
+.hps button{flex:1 1 0;width:auto;min-width:0;height:42px;min-height:0;border-radius:10px;gap:0}
+.hps button span{font-size:14px!important;line-height:1.2}.hps button small{font-size:.54rem}
