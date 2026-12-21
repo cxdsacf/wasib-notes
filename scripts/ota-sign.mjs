@@ -1,0 +1,10 @@
+import{createHash,createPrivateKey,sign}from'node:crypto';
+import{readFileSync,writeFileSync}from'node:fs';
+const FILES=['app-body.txt','css/style.css','js/app.js','js/ai/format.js','js/lock.js','js/embed.js','js/settings.js','js/ui.js','js/scan.js','js/pdf/viewer.js','js/pdf/editor.js'];
+const f={};
+for(const n of FILES)f[n]=createHash('sha256').update(readFileSync('www/'+n)).digest('hex');
+const m=JSON.stringify({t:Date.now(),f});
+const k=createPrivateKey(process.env.OTA_KEY.replace(/\\n/g,'\n'));
+const s=sign('sha256',Buffer.from(m),{key:k,dsaEncoding:'ieee-p1363'}).toString('base64');
+writeFileSync('www/ota.json',JSON.stringify({m,s}));
+console.log('signed',Object.keys(f).length,'files');
