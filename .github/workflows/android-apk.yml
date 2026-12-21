@@ -1,0 +1,136 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'www/**'
+      - '**.md'
+      - 'signing/ota-pub.json'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+      KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unpack uploaded zip (updates files from any zip in repo root)
+        run: |
+          echo "$GITHUB_SHA" > /tmp/buildsha
+          ZIP=$(ls *.zip 2>/dev/null | head -n1)
+          if [ -n "$ZIP" ]; then
+            echo "Unpacking $ZIP"
+            rm -rf /tmp/zx && mkdir -p /tmp/zx
+            unzip -q -o "$ZIP" -d /tmp/zx -x "*.github/*" "__MACOSX/*"
+            R=/tmp/zx
+            if [ ! -d "$R/www" ]; then
+              D=$(find /tmp/zx -maxdepth 2 -type d -name www | head -n1)
+              [ -n "$D" ] || { echo "No www folder inside the zip"; exit 1; }
+              R=$(dirname "$D")
+            fi
+            cp -a "$R"/. .
+            rm -f "$ZIP"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Unpack app files from zip" || true
+            if git push; then git rev-parse HEAD > /tmp/buildsha; else echo "Push skipped"; fi
+          fi
+
+      - name: Verify project layout
+        run: |
+          for f in www/index.html www/app-body.txt www/css/style.css www/js/boot.js www/js/app.js www/js/lock.js www/js/embed.js www/js/settings.js www/js/ui.js www/js/scan.js www/js/ai/format.js www/js/pdf/viewer.js www/js/pdf/editor.js www/lib/pdf.min.js www/lib/pdf.worker.min.js www/lib/ocr/tesseract.min.js www/lib/ocr/worker.min.js www/lib/ocr/core/tesseract-core-lstm.wasm.js www/lib/ocr/core/tesseract-core-simd-lstm.wasm.js www/lib/ocr/lang/eng.traineddata.gz package-lock.json; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+
+      - name: Write live-update config
+        run: |
+          PUB=$(cat signing/ota-pub.json 2>/dev/null || echo null)
+          printf 'window.WN_CFG={repo:"%s",branch:"%s",build:"%s",pub:%s};\n' "$GITHUB_REPOSITORY" "${{ github.event.repository.default_branch }}" "$(cat /tmp/buildsha)" "$PUB" > www/js/ota-config.js
+          cat www/js/ota-config.js
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Set app version
+        run: |
+          VN=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VN\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Add permissions and PDF Open with
+        run: python3 scripts/patch-manifest.py
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Brand icons and splash
+        continue-on-error: true
+        run: |
+          pip install pillow
+          python3 scripts/android-assets.py
+
+      - name: Use fixed signing key (keeps app data on updates)
+        run: |
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
+      - name: Build debug APK
+        if: env.KS_B64 == ''
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Build signed release APK
+        if: env.KS_B64 != ''
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KEY_PASS --out app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/aligned.apk"
+
+      - name: Upload debug APK
+        if: env.KS_B64 == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wasib-Notes-debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload release APK
+        if: env.KS_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wasib-Notes-release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
